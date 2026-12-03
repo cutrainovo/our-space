@@ -24,10 +24,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Unzip files
+      - name: Unzip files and Fix Paths
         run: |
           unzip our-space-pwa-github-pages.zip -d ./dist
           mv ./dist/*/* ./dist/ 2>/dev/null || true
+          sed -i 's|<head>|<head><base href="/our-space/">|' ./dist/index.html
           ls -R ./dist
 
       - name: Setup Pages
