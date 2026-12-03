@@ -25,7 +25,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Unzip files
-        run: unzip our-space-pwa-github-pages.zip -d ./dist
+        run: |
+          unzip our-space-pwa-github-pages.zip -d ./dist
+          mv ./dist/*/* ./dist/ 2>/dev/null || true
+          ls -R ./dist
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
