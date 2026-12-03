@@ -1,4 +1,4 @@
-name: Unzip and Deploy to Pages
+name: Build and Deploy PWA
 
 on:
   push:
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -24,12 +24,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Unzip files and Fix Paths
+      - name: Unzip Source Code
         run: |
-          unzip our-space-pwa-github-pages.zip -d ./dist
-          mv ./dist/*/* ./dist/ 2>/dev/null || true
-          sed -i 's|<head>|<head><base href="/our-space/">|' ./dist/index.html
-          ls -R ./dist
+          unzip our-space-pwa-github-pages.zip -d ./temp
+          # 把里面的源码全部挪到根目录
+          mv ./temp/our-space-pwa-v2.1/* ./ 2>/dev/null || true
+          mv ./temp/our-space-pwa-v2.1/.* ./ 2>/dev/null || true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Project
+        run: npm run build
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
@@ -37,7 +48,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: './dist'
+          path: './dist' # 打包后的成品默认会在 dist 文件夹里
 
       - name: Deploy to GitHub Pages
         id: deployment
